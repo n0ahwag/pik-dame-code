@@ -1313,6 +1313,39 @@
   // Test-Hilfe (nur für automatische Tests)
   window.__PDT = { S, get, set };
 
-  if (S.me && new URLSearchParams(location.search).get('auto') === '1') join();
-  else renderStart();
+  // ---------- Zugangscode ----------
+  const GATE_HASH = '787a8d8de95698b3bcd74a168f50575db02f5487628384a19c436d823b0a545f';
+  async function sha(t) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pikdame:' + t));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function boot() {
+    if (S.me && new URLSearchParams(location.search).get('auto') === '1') join();
+    else renderStart();
+  }
+  function renderGate() {
+    app.innerHTML = `
+      <div class="start" style="max-width:460px">
+        <div class="logo">♠</div>
+        <h1>Der Pik-Dame-Code</h1>
+        <div class="sub">Dieser Raum ist verschlossen.</div>
+        <form id="gate" class="answer" style="justify-content:center">
+          <input id="gcode" type="password" autocomplete="off" placeholder="Zugangscode" style="text-align:center">
+          <button class="btn gold" type="submit">Öffnen</button>
+          <div class="msg"></div>
+        </form>
+      </div>`;
+    $('#gcode').focus();
+    $('#gate').onsubmit = async e => {
+      e.preventDefault();
+      const h = await sha(norm($('#gcode').value));
+      if (h === GATE_HASH) { LS.set('gate', h); boot(); }
+      else {
+        const f = $('#gate'); sndBad(); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+        $('.msg', f).className = 'msg bad'; $('.msg', f).textContent = 'Falscher Code.';
+      }
+    };
+  }
+  if (LS.get('gate', '') === GATE_HASH) boot();
+  else renderGate();
 })();
