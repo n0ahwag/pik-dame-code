@@ -1314,7 +1314,7 @@
   window.__PDT = { S, get, set };
 
   // ---------- Zugangscode ----------
-  const GATE_HASH = '787a8d8de95698b3bcd74a168f50575db02f5487628384a19c436d823b0a545f';
+  const GATE_HASH = 'ce2f05e39665ab8dfce03d580f18e66e379cc4bab4cdd6110b969918191e8083';
   async function sha(t) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pikdame:' + t));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
